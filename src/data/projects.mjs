@@ -13,6 +13,14 @@ export const classes = [
 export const projects = [
   {
     id: 'scrap-bastion',
+    short: 'not accepted yet',
+    callouts: [
+      { n: 1, x: 50, y: 63, lx: 63, ly: 88, label: 'Player buggy: modular chassis and four wheels on Chaos Modular Vehicle' },
+      { n: 2, x: 26, y: 50, lx: 13, ly: 72, label: 'Crate: a Chaos geometry collection that breaks on impact' },
+      { n: 3, x: 3, y: 50, lx: 7, ly: 30, label: 'AI buggy that hunts the player' },
+      { n: 4, x: 45, y: 43, lx: 36, ly: 25, label: 'Drums, also destructible' },
+      { n: 5, x: 8, y: 6, lx: 24, ly: 9, label: 'HUD: health, wheels, AI left and the controls' },
+    ],
     title: 'Scrap Bastion',
     kind: 'Game prototype',
     engine: 'Unreal Engine 5.9',
@@ -48,6 +56,13 @@ export const projects = [
   },
   {
     id: 'clearance',
+    short: 'in development',
+    callouts: [
+      { n: 1, x: 50, y: 17, lx: 34, ly: 9, label: 'Pegboard with hand tools' },
+      { n: 2, x: 63, y: 66, lx: 77, ly: 50, label: 'Red toolbox' },
+      { n: 3, x: 74, y: 83, lx: 87, ly: 93, label: 'Two cameras on the bench' },
+      { n: 4, x: 40, y: 70, lx: 28, ly: 91, label: 'Tools laid out on the workbench' },
+    ],
     title: 'Clearance',
     kind: 'Game in development',
     engine: 'Unreal Engine 5.8',
@@ -74,10 +89,18 @@ export const projects = [
       'No claim about feel or fun: the project allows feel claims only from its automated feel panel.',
     ],
     stack: ['Unreal Engine 5.8, C++', 'Apple Silicon (Metal)', 'Python tooling', 'Headless Blender asset scripts', 'Content as JSON with stable IDs', 'Claude Code agent lanes in git worktrees'],
-    links: [{ label: 'Coming-soon page', href: 'https://obelaiquality.github.io/clearance-site/' }],
+    links: [{ label: 'See the coming-soon page', href: 'https://obelaiquality.github.io/clearance-site/' }],
   },
   {
     id: 'borrowed-trouble',
+    short: 'slice 0 playable on Mac',
+    callouts: [
+      { n: 1, x: 7, y: 6, lx: 15, ly: 22, label: 'Clock and coins: one day, 08:00 to 18:00' },
+      { n: 2, x: 47, y: 9, lx: 38, ly: 25, label: 'Each event line gives its cause' },
+      { n: 3, x: 84, y: 6, lx: 89, ly: 22, label: 'Errands: what is owed, and by when' },
+      { n: 4, x: 50, y: 52, lx: 61, ly: 62, label: 'The player' },
+      { n: 5, x: 32, y: 52, lx: 21, ly: 64, label: 'Wheelbarrow: left on the shared path, it makes a neighbour miss the bus' },
+    ],
     title: 'Borrowed Trouble',
     kind: 'Game prototype',
     engine: 'Unreal Engine 5.8',
@@ -111,7 +134,10 @@ export const projects = [
   },
   {
     id: 'unreal-tooling',
+    short: 'in use on Scrap Bastion',
+    callouts: [],
     title: 'Unreal studio tooling',
+    tab: 'Unreal tooling',
     kind: 'Build and test automation',
     engine: 'Unreal Engine 5.9',
     tagline: 'A studio CLI that builds and tests an Unreal project headless, drives the editor through MCP with a safety model, and keeps numbers in contracts.',
@@ -141,6 +167,8 @@ export const projects = [
   },
   {
     id: 'arena-ops',
+    short: 'laptop, and one GKE run',
+    callouts: [],
     title: 'arena-ops',
     kind: 'Multiplayer hosting',
     engine: 'Go, Rust, Agones on GKE',
@@ -173,6 +201,13 @@ export const projects = [
   },
   {
     id: 'concept-forge',
+    short: 'realism pages pass 0 of 8',
+    callouts: [
+      { n: 1, x: 31, y: 69, lx: 19, ly: 90, label: 'Tern, the tracked crawler' },
+      { n: 2, x: 12, y: 55, lx: 6, ly: 36, label: 'Shed and ramp' },
+      { n: 3, x: 66, y: 52, lx: 75, ly: 30, label: 'The beacon' },
+      { n: 4, x: 58, y: 79, lx: 47, ly: 94, label: 'Causeway at low tide' },
+    ],
     title: 'concept-forge',
     kind: 'Pre-production tool',
     engine: 'Claude Code skill, Node',
@@ -203,6 +238,6 @@ export const projects = [
       'The engine draws human figures poorly: a probe rated them 2 of 5.',
     ],
     stack: ['Claude Code skill', 'Node 18+, no dependencies', 'drawing-mcp (MIT, by gogoymh)', 'Astro Starlight docs'],
-    links: [{ label: 'Docs and examples', href: 'https://obelaiquality.github.io/concept-forge/' }],
+    links: [{ label: 'Read the concept-forge docs', href: 'https://obelaiquality.github.io/concept-forge/' }],
   },
 ];

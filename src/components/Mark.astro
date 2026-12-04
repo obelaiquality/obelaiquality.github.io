@@ -1,0 +1,6 @@
+---
+// An evidence mark: a small print symbol, always followed by its word.
+interface Props { c: string }
+const { c } = Astro.props;
+---
+<span class={`mark ${c}`}><i aria-hidden="true"></i>{c}</span>

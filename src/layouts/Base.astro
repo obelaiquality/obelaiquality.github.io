@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description: string; image?: string }
-const { title, description } = Astro.props;
+import Tabs from '../components/Tabs.astro';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -18,26 +19,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#0f1117" />
+    <meta name="theme-color" content="#e9ebe5" />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <div class="wrap">
-        <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" width="30" height="30" />obelaiquality</a>
-        <nav aria-label="Main">
-          <a href={`${base}#work`}>Work</a>
-          <a class="opt" href={`${base}#checks`}>How it is checked</a>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="mast">
+      <div class="frame">
+        <a class="maker" href={base}>obelaiquality</a>
+        <nav aria-label="Site">
+          <a href={`${base}#contents`}>Contents</a>
           <a href="https://github.com/obelaiquality">GitHub</a>
         </nav>
       </div>
     </header>
+    <Tabs current={current} />
     <main id="main"><slot /></main>
-    <footer class="foot">
-      <div class="wrap">
-        <p>Most source repos here are private. I can walk through the repos, the engine runs and the evidence behind any number in a live session.</p>
-        <p><a href="https://github.com/obelaiquality">github.com/obelaiquality</a></p>
+    <footer class="colophon">
+      <div class="frame">
+        <div>
+          <p>Most of the source repos are private. I can walk through any repo, engine run or record behind a number on this site in a live session.</p>
+          <p><a href="https://github.com/obelaiquality">github.com/obelaiquality</a></p>
+        </div>
+        <div>
+          <p>Set in Archivo by Omnibus-Type and B612 Mono by Airbus, both under the SIL Open Font Licence. Built with Astro. Every capture is from the projects themselves.</p>
+        </div>
       </div>
     </footer>
   </body>
