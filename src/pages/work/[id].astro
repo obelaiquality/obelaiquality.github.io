@@ -77,7 +77,9 @@ const used = [...new Set(p.numbers.map((x) => x.cls))];
     <section class="sec">
       <h2><span>{n}.4</span> Built with</h2>
       <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
-      <p style="margin-top:1.25rem;color:var(--ink-2)">The source repo is private. Source and run records are available on request.</p>
+      {p.repo
+        ? <p style="margin-top:1.25rem;color:var(--ink-2)">The source is public. <a href={p.repo}>Read the source on GitHub</a>.</p>
+        : <p style="margin-top:1.25rem;color:var(--ink-2)">The source repo is private. Source and run records are available on request.</p>}
     </section>
 
     {figs.length > 0 && (

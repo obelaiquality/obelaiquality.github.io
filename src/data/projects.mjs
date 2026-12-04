@@ -1,6 +1,7 @@
 // One entry per project. Every number comes from a file in that project's repo (the `source` field)
 // and carries an evidence class (see `classes` below). Never round a failing result up, and never
-// present planned work as built. The source repos are private: `links` holds only pages a visitor can open.
+// present planned work as built. Most source repos are private: `links` holds only pages a visitor can open,
+// and `repo` is set only for a repo that is public.
 
 export const classes = [
   { id: 'verified', label: 'verified', text: 'It ran on a real engine or real hardware, and a record of the run exists.' },
@@ -238,8 +239,7 @@ export const projects = [
       'The engine draws human figures poorly: a probe rated them 2 of 5.',
     ],
     stack: ['Claude Code skill', 'Node 18+, no dependencies', 'drawing-mcp (MIT, by gogoymh)', 'Astro Starlight docs'],
-    // Add back { label: 'Read the concept-forge docs', href: 'https://obelaiquality.github.io/concept-forge/' }
-    // when that repo is public and its Pages site is live. Until then the link is a 404.
-    links: [],
+    links: [{ label: 'Read the concept-forge docs', href: 'https://obelaiquality.github.io/concept-forge/' }],
+    repo: 'https://github.com/obelaiquality/concept-forge',
   },
 ];
