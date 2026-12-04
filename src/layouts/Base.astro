@@ -46,5 +46,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         </div>
       </div>
     </footer>
+    <script>
+      // On narrow screens the tab strip scrolls sideways: bring the open chapter's tab into view.
+      const strip = document.querySelector<HTMLElement>('.tabs');
+      const open = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (strip && open && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollLeft += open.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - open.offsetWidth) / 2;
+      }
+    </script>
   </body>
 </html>
