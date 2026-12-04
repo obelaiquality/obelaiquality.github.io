@@ -238,6 +238,8 @@ export const projects = [
       'The engine draws human figures poorly: a probe rated them 2 of 5.',
     ],
     stack: ['Claude Code skill', 'Node 18+, no dependencies', 'drawing-mcp (MIT, by gogoymh)', 'Astro Starlight docs'],
-    links: [{ label: 'Read the concept-forge docs', href: 'https://obelaiquality.github.io/concept-forge/' }],
+    // Add back { label: 'Read the concept-forge docs', href: 'https://obelaiquality.github.io/concept-forge/' }
+    // when that repo is public and its Pages site is live. Until then the link is a 404.
+    links: [],
   },
 ];
