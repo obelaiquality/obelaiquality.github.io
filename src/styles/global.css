@@ -60,7 +60,7 @@ code, .mono { font-family: var(--mono); font-size: 0.82em; }
 @media (min-width: 75rem) {
   .tabs { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 4; }
   .tabs ol { display: grid; gap: 0.3rem; }
-  .tabs a { width: var(--tabs); height: clamp(6.5rem, calc((100vh - 7rem) / 6 - 0.3rem), 10rem); flex-direction: column; align-items: center; justify-content: space-between; padding: 0.45rem 0 0.55rem; border-right: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .tabs a { width: var(--tabs); height: clamp(6.5rem, calc((100vh - 7rem) / 6 - 0.3rem), 10rem); flex-direction: column; align-items: center; justify-content: space-between; padding: 0.45rem 0.5rem; border-right: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
   .tabs a b { writing-mode: horizontal-tb; transform: rotate(180deg); font-size: 1.35rem; }
   .tabs a span { font-size: 0.82rem; font-stretch: 62%; font-weight: 720; white-space: nowrap; }
   .tabs a:hover, .tabs a[aria-current='true'] { transform: rotate(180deg) translateX(6px); }
