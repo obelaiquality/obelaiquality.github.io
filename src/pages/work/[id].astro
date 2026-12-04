@@ -1,0 +1,92 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Cls from '../../components/Cls.astro';
+import { projects } from '../../data/projects.mjs';
+import { img } from '../../data/images.mjs';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { id: p.id }, props: { i } }));
+}
+const { i } = Astro.props;
+const p = projects[i];
+const prev = projects[(i + projects.length - 1) % projects.length];
+const next = projects[(i + 1) % projects.length];
+const base = import.meta.env.BASE_URL;
+const gallery = await Promise.all(p.gallery.map(async (g) => {
+  const r = img(p.id, g.file);
+  const href = r.svg ? r.src : (await getImage({ src: r.meta, format: 'webp', width: Math.min(r.meta.width, 2400), quality: 88 })).src;
+  return { ...g, href };
+}));
+---
+<Base title={`${p.title}: ${p.kind} | obelaiquality`} description={p.tagline}>
+  <div class="wrap">
+    <p class="crumb"><a href={`${base}#work`}>← All work</a></p>
+    <header class="phead">
+      <div class="meta"><b>{p.kind}</b><span>{p.engine}</span></div>
+      <h1>{p.title}</h1>
+      <p class="lede">{p.tagline}</p>
+      <div class="statusbox"><b>Status</b><span>{p.status}</span></div>
+    </header>
+    <div class="phero"><Pic id={p.id} file={p.hero} alt={p.heroAlt} eager widths={[640, 1024, 1600, 2200]} sizes="(max-width: 72rem) 100vw, 72rem" /></div>
+
+    <section>
+      <div class="two">
+        <div class="prose">
+          {p.summary.map((s) => <p>{s}</p>)}
+        </div>
+        <aside class="side">
+          <div>
+            <h2>Not done yet</h2>
+            <ul class="not">{p.notYet.map((n) => <li>{n}</li>)}</ul>
+          </div>
+          <div>
+            <h2>Built with</h2>
+            <div class="chips">{p.stack.map((s) => <span>{s}</span>)}</div>
+          </div>
+          <div>
+            <h2>Links</h2>
+            {p.links.length > 0 && <div class="links">{p.links.map((l) => <a class="btn" href={l.href}>{l.label} →</a>)}</div>}
+            <p class="private">The source repo is private. Source and run records are available on request.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Numbers</h2>
+      <table class="table">
+        <thead><tr><th>Measure</th><th>Result</th><th>Class</th><th>Date</th><th>Source in the repo</th></tr></thead>
+        <tbody>
+          {p.numbers.map((n) => (
+            <tr>
+              <td>{n.label}</td>
+              <td class="v">{n.value}{n.note && <small>{n.note}</small>}</td>
+              <td><Cls c={n.cls} /></td>
+              <td>{n.date || '–'}</td>
+              <td><code>{n.source}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block">
+      <h2>Pictures</h2>
+      <div class="gallery">
+        {gallery.map((g) => (
+          <figure>
+            <a href={g.href}><Pic id={p.id} file={g.file} alt={g.caption} widths={[480, 800, 1200]} sizes="(max-width: 40rem) 100vw, 36rem" /></a>
+            <figcaption>{g.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="More work">
+      <a href={`${base}work/${prev.id}/`}>← Previous<b>{prev.title}</b></a>
+      <a href={`${base}work/${next.id}/`}>Next →<b>{next.title}</b></a>
+    </nav>
+  </div>
+</Base>

@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-labelledby="t d">
+  <title id="t">arena-ops system architecture</title>
+  <desc id="d">Players get a ticket from the matchmaker, the matchmaker allocates a warm game server from an Agones Fleet on GKE Autopilot, and players connect over UDP. GitHub Actions delivers through Workload Identity Federation. Managed services hold images, secrets, metrics and logs.</desc>
+  <style>
+    :root { --bg:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --panel:#f8fafc; --card:#ffffff; --soft:#eef2f7;
+            --blue:#2563eb; --blue-soft:#dbeafe; --green:#059669; --green-soft:#d1fae5; --amber:#b45309; --amber-soft:#fef3c7;
+            --violet:#7c3aed; --violet-soft:#ede9fe; --rose:#be123c; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --ink:#e2e8f0; --muted:#94a3b8; --line:#334155; --panel:#0b1220; --card:#111a2e; --soft:#16213a;
+              --blue:#60a5fa; --blue-soft:#172b4d; --green:#34d399; --green-soft:#0f3328; --amber:#fbbf24; --amber-soft:#3a2a0b;
+              --violet:#a78bfa; --violet-soft:#261c47; --rose:#fb7185; }
+    }
+    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: var(--ink); }
+    .h  { font-size: 15px; font-weight: 650; }
+    .s  { font-size: 12px; fill: var(--muted); }
+    .xs { font-size: 11px; fill: var(--muted); }
+    .k  { font-size: 11px; font-weight: 650; letter-spacing: .08em; fill: var(--muted); }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; fill: var(--muted); }
+    .frame { fill: none; stroke: var(--line); stroke-width: 1.2; }
+    .panel { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+    .card  { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+    .ns    { fill: var(--card); stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+    .svc   { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+    .blue  { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.4; }
+    .ready { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.4; }
+    .alloc { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.8; }
+    .ghost { fill: none; stroke: var(--green); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .ci    { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.4; }
+    .flow  { fill: none; stroke: var(--blue); stroke-width: 2; }
+    .udp   { fill: none; stroke: var(--amber); stroke-width: 2.4; }
+    .deliv { fill: none; stroke: var(--violet); stroke-width: 1.6; stroke-dasharray: 6 4; }
+    .obs   { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+    .dotb  { fill: var(--blue); } .dota { fill: var(--amber); } .dotv { fill: var(--violet); }
+    .num   { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    .tag-g { fill: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+    .tag-a { fill: var(--amber); font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+  </style>
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"/></marker>
+    <marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--violet)"/></marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+  </defs>
+
+  <rect width="1280" height="820" rx="20" fill="var(--bg)"/>
+
+  <!-- ───────────── Delivery lane ───────────── -->
+  <text x="200" y="28" class="k">DELIVERY</text>
+  <rect x="200" y="40" width="300" height="86" rx="12" class="ci"/>
+  <text x="220" y="68" class="h">GitHub Actions</text>
+  <text x="220" y="90" class="s">PR: test · race · fuzz · arch rule · lint</text>
+  <text x="220" y="108" class="s">scan · kind + Agones end-to-end · tf plan</text>
+
+  <rect x="545" y="56" width="190" height="54" rx="27" class="card"/>
+  <text x="640" y="80" class="h" text-anchor="middle" style="font-size:13px">Workload Identity</text>
+  <text x="640" y="97" class="xs" text-anchor="middle">federation · no keys</text>
+  <path d="M500 83 H540" class="deliv" marker-end="url(#av)"/>
+
+  <rect x="780" y="40" width="460" height="86" rx="12" class="card"/>
+  <text x="800" y="68" class="h">main → deploy</text>
+  <text x="800" y="90" class="s">terraform apply · build → push by digest</text>
+  <text x="800" y="108" class="s">SBOM + SLSA provenance attestations · kustomize apply · bot smoke test</text>
+  <path d="M735 83 H775" class="deliv" marker-end="url(#av)"/>
+
+  <!-- ───────────── Players ───────────── -->
+  <text x="24" y="352" class="k">PLAYERS</text>
+  <rect x="20" y="362" width="150" height="150" rx="14" class="card"/>
+  <circle cx="70" cy="410" r="14" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+  <path d="M46 452 q24 -26 48 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+  <circle cx="118" cy="414" r="11" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+  <path d="M99 448 q19 -20 38 0" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+  <text x="95" y="482" class="h" text-anchor="middle" style="font-size:13px">Game clients</text>
+  <text x="95" y="499" class="xs" text-anchor="middle">or headless bots</text>
+
+  <!-- ───────────── GCP project ───────────── -->
+  <rect x="200" y="150" width="1060" height="650" rx="18" class="panel"/>
+  <text x="222" y="176" class="k">GOOGLE CLOUD PROJECT · ONE PER ENVIRONMENT · TERRAFORM</text>
+
+  <!-- GKE cluster -->
+  <rect x="222" y="192" width="728" height="590" rx="14" class="card"/>
+  <text x="242" y="218" class="h">GKE Autopilot</text>
+  <text x="358" y="218" class="s">regional control plane · pay per pod · release channel REGULAR · Agones 1.62</text>
+
+  <!-- namespace arena -->
+  <rect x="242" y="234" width="688" height="318" rx="10" class="ns"/>
+  <text x="258" y="256" class="mono">namespace arena</text>
+
+  <rect x="262" y="276" width="214" height="112" rx="12" class="blue"/>
+  <text x="280" y="304" class="h">Matchmaker</text>
+  <text x="280" y="325" class="s">tickets · FIFO policy</text>
+  <text x="280" y="343" class="s">allocates · signs join token</text>
+  <text x="280" y="372" class="mono">:8080 http · :9090 admin</text>
+  <text x="262" y="412" class="xs">RBAC: create GameServerAllocation</text>
+  <text x="262" y="430" class="xs">join-token key ← Secret Manager CSI</text>
+
+  <rect x="508" y="268" width="404" height="270" rx="12" class="svc"/>
+  <text x="526" y="292" class="h">Fleet “arena”</text>
+  <text x="640" y="292" class="s">FleetAutoscaler: keep 5 Ready</text>
+  <text x="526" y="311" class="xs">Packed scheduling · eviction safe: Never · rolling update 25%</text>
+
+  <rect x="526" y="326" width="180" height="90" rx="10" class="alloc"/>
+  <text x="542" y="346" class="tag-a">ALLOCATED</text>
+  <text x="542" y="368" class="h" style="font-size:13px">GameServer</text>
+  <text x="542" y="387" class="xs">Go · UDP :7777 · 30 Hz</text>
+  <text x="542" y="404" class="xs">+ Agones SDK sidecar</text>
+
+  <rect x="716" y="326" width="180" height="90" rx="10" class="ready"/>
+  <text x="732" y="346" class="tag-g">READY</text>
+  <text x="732" y="368" class="h" style="font-size:13px">GameServer</text>
+  <text x="732" y="387" class="xs">warm, waiting</text>
+
+  <rect x="526" y="430" width="180" height="90" rx="10" class="ready"/>
+  <text x="542" y="450" class="tag-g">READY</text>
+  <text x="542" y="472" class="h" style="font-size:13px">GameServer</text>
+  <text x="542" y="491" class="xs">warm, waiting</text>
+
+  <rect x="716" y="430" width="180" height="90" rx="10" class="ghost"/>
+  <text x="732" y="450" class="tag-g">SCALING</text>
+  <text x="732" y="472" class="s">autoscaler refills</text>
+  <text x="732" y="489" class="s">the buffer</text>
+
+  <!-- other namespaces -->
+  <rect x="242" y="568" width="330" height="86" rx="10" class="ns"/>
+  <text x="258" y="590" class="mono">namespace agones-system</text>
+  <text x="258" y="616" class="h" style="font-size:13px">Agones controller</text>
+  <text x="258" y="636" class="xs">allocator: ClusterIP only · no public LB</text>
+
+  <rect x="588" y="568" width="342" height="86" rx="10" class="ns"/>
+  <text x="604" y="590" class="mono">namespace arena-bots</text>
+  <text x="604" y="616" class="h" style="font-size:13px">Bot Jobs</text>
+  <text x="604" y="636" class="xs">load and smoke tests · Spot Pods</text>
+
+  <rect x="242" y="670" width="688" height="94" rx="10" class="ns"/>
+  <text x="258" y="692" class="mono">namespace observability</text>
+  <text x="258" y="718" class="h" style="font-size:13px">Grafana</text>
+  <text x="258" y="738" class="xs">arena overview + Agones dashboards</text>
+  <text x="560" y="718" class="h" style="font-size:13px">GMP query frontend</text>
+  <text x="560" y="738" class="xs">PromQL over Cloud Monitoring</text>
+  <path d="M500 714 H550" class="obs" marker-end="url(#am)"/>
+
+  <!-- managed services -->
+  <text x="972" y="218" class="k">MANAGED SERVICES</text>
+  <g>
+    <rect x="972" y="234" width="268" height="74" rx="10" class="card"/>
+    <text x="990" y="260" class="h" style="font-size:13px">Artifact Registry</text>
+    <text x="990" y="280" class="xs">images by digest · vulnerability scans</text>
+    <text x="990" y="296" class="xs">cleanup policies · attestations</text>
+
+    <rect x="972" y="320" width="268" height="58" rx="10" class="card"/>
+    <text x="990" y="345" class="h" style="font-size:13px">Secret Manager</text>
+    <text x="990" y="364" class="xs">join-token HMAC key · Workload Identity</text>
+
+    <rect x="972" y="390" width="268" height="92" rx="10" class="card"/>
+    <text x="990" y="415" class="h" style="font-size:13px">Cloud Monitoring</text>
+    <text x="990" y="435" class="xs">Managed Service for Prometheus</text>
+    <text x="990" y="451" class="xs">SLO burn-rate alerts in PromQL</text>
+    <text x="990" y="467" class="xs">14.4× 1h/5m page · 6× 6h/30m ticket</text>
+
+    <rect x="972" y="494" width="268" height="58" rx="10" class="card"/>
+    <text x="990" y="519" class="h" style="font-size:13px">Cloud Logging</text>
+    <text x="990" y="538" class="xs">structured JSON · debug excluded</text>
+
+    <rect x="972" y="564" width="268" height="58" rx="10" class="card"/>
+    <text x="990" y="589" class="h" style="font-size:13px">Cloud Storage</text>
+    <text x="990" y="608" class="xs">Terraform state · versioned</text>
+
+    <rect x="972" y="634" width="268" height="58" rx="10" class="card"/>
+    <text x="990" y="659" class="h" style="font-size:13px">Billing budget</text>
+    <text x="990" y="678" class="xs">alerts at 50 / 90 / 100 %</text>
+
+    <rect x="972" y="704" width="268" height="58" rx="10" class="card"/>
+    <text x="990" y="729" class="h" style="font-size:13px">VPC firewall</text>
+    <text x="990" y="748" class="xs">UDP 7000–8000 → tag game-server</text>
+  </g>
+
+  <!-- ───────────── Match flow ───────────── -->
+  <path d="M170 392 C 210 392, 220 318, 258 318" class="flow" marker-end="url(#ab)"/>
+  <circle cx="206" cy="362" r="10" class="dotb"/><text x="206" y="366" class="num">1</text>
+
+  <path d="M369 388 C 369 470, 330 520, 330 564" class="flow" marker-end="url(#ab)"/>
+  <circle cx="356" cy="470" r="10" class="dotb"/><text x="356" y="474" class="num">2</text>
+  <text x="372" y="474" class="xs">GameServerAllocation</text>
+
+  <path d="M258 352 C 226 352, 214 430, 174 430" class="flow" marker-end="url(#ab)"/>
+  <circle cx="222" cy="408" r="10" class="dotb"/><text x="222" y="412" class="num">3</text>
+
+  <path d="M170 474 C 330 520, 450 500, 524 400" class="udp" marker-end="url(#aa)"/>
+  <circle cx="440" cy="498" r="10" class="dota"/><text x="440" y="502" class="num">4</text>
+
+  <!-- delivery into the project -->
+  <path d="M1010 126 V230" class="deliv" marker-end="url(#av)"/>
+  <path d="M880 126 C 880 160, 905 160, 905 188" class="deliv" marker-end="url(#av)"/>
+
+  <!-- telemetry -->
+  <path d="M896 372 C 935 372, 940 436, 968 436" class="obs" marker-end="url(#am)"/>
+
+  <!-- legend -->
+  <g transform="translate(20 560)">
+    <text x="0" y="0" class="k">MATCH FLOW</text>
+    <circle cx="9" cy="22" r="9" class="dotb"/><text x="9" y="26" class="num">1</text>
+    <text x="26" y="26" class="xs">POST /v1/tickets</text>
+    <circle cx="9" cy="46" r="9" class="dotb"/><text x="9" y="50" class="num">2</text>
+    <text x="26" y="50" class="xs">allocate warm server</text>
+    <circle cx="9" cy="70" r="9" class="dotb"/><text x="9" y="74" class="num">3</text>
+    <text x="26" y="74" class="xs">address · port · token</text>
+    <circle cx="9" cy="94" r="9" class="dota"/><text x="9" y="98" class="num">4</text>
+    <text x="26" y="98" class="xs">UDP join and play</text>
+    <path d="M0 122 H30" class="deliv"/><text x="38" y="126" class="xs">delivery</text>
+    <path d="M0 144 H30" class="obs"/><text x="38" y="148" class="xs">telemetry</text>
+  </g>
+</svg>

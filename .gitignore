@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# blocked-name hashes stay private: make scan reads the private copy (RULES=...)
+tools/public_scan_rules.json

@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description: string; image?: string }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#0f1117" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" width="30" height="30" />obelaiquality</a>
+        <nav aria-label="Main">
+          <a href={`${base}#work`}>Work</a>
+          <a class="opt" href={`${base}#checks`}>How it is checked</a>
+          <a href="https://github.com/obelaiquality">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>Most source repos here are private. I can walk through the repos, the engine runs and the evidence behind any number in a live session.</p>
+        <p><a href="https://github.com/obelaiquality">github.com/obelaiquality</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

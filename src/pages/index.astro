@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Cls from '../components/Cls.astro';
+import Pic from '../components/Pic.astro';
+import { projects, classes } from '../data/projects.mjs';
+const base = import.meta.env.BASE_URL;
+const tiles = ['scrap-bastion', 'clearance', 'borrowed-trouble', 'concept-forge', 'arena-ops'].map((id) => projects.find((p) => p.id === id));
+---
+<Base title="obelaiquality: games and the tools that build them" description="Unreal Engine prototypes, an agent-built game, multiplayer hosting and a pre-production tool. Each number has an evidence class, a date and a source.">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Games and game tooling</p>
+      <h1>Games, and the tools that build them</h1>
+      <p class="lede">Unreal Engine prototypes, a game built by lanes of AI agents, multiplayer hosting and a pre-production tool. Tests and measures decide what passes. Each number on this site has an evidence class, a date and a source file, and the failures stay in.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See the work</a>
+        <a class="btn" href="#checks">How it is checked</a>
+      </div>
+      <div class="mosaic">
+        {tiles.map((p, i) => (
+          <a href={`${base}work/${p.id}/`}>
+            <Pic id={p.id} file={p.hero} alt={p.heroAlt} eager={i < 3} widths={i === 0 ? [640, 960, 1400] : [400, 640, 900]} sizes={i === 0 ? '(max-width: 46rem) 100vw, 50vw' : '(max-width: 46rem) 50vw, 25vw'} />
+            <span>{p.title}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Work</h2>
+        <p>Three games, the studio tooling under them, a hosting platform and a concept tool. Each card shows two numbers from the project's own records.</p>
+      </div>
+      <div class="cards">
+        {projects.map((p) => <Card p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How it is checked</h2>
+        <p>An agent that builds a thing also tends to grade it. These rules keep the record honest.</p>
+      </div>
+      <div class="rules">
+        <div><h3>Measures decide pass or fail</h3><p>Engine tests, benchmarks, image gates and solvers say whether a step passed. People decide whether it is good.</p></div>
+        <div><h3>A blind check, not self-grading</h3><p>A review that counts comes from a separate check that sees only the output. In one test the authors passed 8 of 8 pages; the blind critic passed 2.</p></div>
+        <div><h3>Failures stay in the record</h3><p>A rejected review, a scale test that missed its target and a realism test at 0 of 8 are all on this site.</p></div>
+        <div><h3>Planned is not built</h3><p>Work that only exists in a plan is labelled so. Hosted CI has no engine, so it never reports an engine step as a pass.</p></div>
+      </div>
+      <h3 style="margin: 2.5rem 0 1rem; font-size: 1.3rem;">Evidence classes</h3>
+      <div class="legend">
+        {classes.map((c) => <div><Cls c={c.id} /><br />{c.text}</div>)}
+      </div>
+    </div>
+  </section>
+</Base>
