@@ -22,6 +22,7 @@ What we take from that tradition, and why each piece carries information:
 | Specification tables | the numbers, each with its evidence mark, date and source file |
 | "Not done" notes set like a manual's warning | open items, in the same place on every chapter |
 | Print marks for evidence classes (solid, outline, hatched) | how strong a claim is, readable in one colour |
+| Drawn plates (line drawings in ink and spot, "Drawing n.0") | one part of the project's world, drawn: the buggy, the killed zone, the workbench, the wheelbarrow |
 
 What we do not take: brand names, logos or cover layouts of any real manual series; fake paper texture; fake wear.
 
@@ -111,6 +112,16 @@ Chapter page:
 ```
 
 Phone: one column. The tab strip becomes a row of six numbered tabs under the header that scrolls sideways. Callout keys go under the figure; the numbered dots stay on the picture.
+
+## Drawn plates
+
+Some chapters have one drawn plate in the right column, above "Not done" (`src/components/Plate.astro`). Rules:
+
+- The caption always says "Drawing", never "Fig.", so nobody reads it as a capture.
+- A drawing shows only facts from its own chapter: modules that exist, numbers from `projects.mjs`, parts that are in the real capture.
+- Only ink, ink-2, paper-2 and the spot colour. Spot is for leader lines and arrows only.
+- Simple shapes, about six segments a shape at most. Numbered discs use the same key list as the captures.
+- The capture comes first on a phone: the plate sits after the "What it is" text.
 
 ## Motion
 

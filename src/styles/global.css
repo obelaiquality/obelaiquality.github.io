@@ -208,3 +208,20 @@ code, .mono { font-family: var(--mono); font-size: 0.82em; }
 .colophon .frame { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1rem 3rem; }
 @media (max-width: 54rem) { .colophon .frame { grid-template-columns: minmax(0, 1fr); } }
 .colophon p { margin: 0 0 0.5rem; max-width: 60ch; }
+
+/* ---------- drawn plates (drawings made for this site, labelled as drawings) ---------- */
+.drawn { margin: 0 0 2.5rem; display: grid; gap: 0.9rem; }
+.drawn .sheet { border: 1.5px solid var(--ink); border-radius: 2px; background: var(--paper); padding: 0.75rem; }
+.drawn svg { display: block; width: 100%; height: auto; overflow: visible; }
+.drawn svg .k { fill: none; stroke: var(--ink); }
+.drawn svg .k2 { fill: none; stroke: var(--ink-2); }
+.drawn svg .kf { fill: var(--ink); }
+.drawn svg .kf2 { fill: var(--ink-2); }
+.drawn svg .p2 { fill: var(--paper-2); stroke: var(--ink); }
+.drawn svg .sp { fill: none; stroke: var(--spot); }
+.drawn svg .pdisc circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.drawn svg text { fill: var(--ink); font-size: 12px; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.drawn svg .pdisc text { text-anchor: middle; dominant-baseline: central; }
+.drawn svg text.lbl { font-weight: 600; font-stretch: 90%; fill: var(--ink-2); }
+.drawn figcaption { font-size: 0.94rem; color: var(--ink-2); }
+.drawn figcaption b { color: var(--ink); font-weight: 760; margin-right: 0.35em; }

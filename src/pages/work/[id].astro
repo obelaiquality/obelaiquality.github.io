@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Figure from '../../components/Figure.astro';
 import Mark from '../../components/Mark.astro';
+import Plate from '../../components/Plate.astro';
 import { projects, classes } from '../../data/projects.mjs';
 import { img } from '../../data/images.mjs';
 
@@ -44,6 +45,7 @@ const used = [...new Set(p.numbers.map((x) => x.cls))];
           {p.summary.map((s) => <p>{s}</p>)}
         </div>
         <div>
+          <Plate id={p.id} n={n} />
           <h2><span>{n}.2</span> Not done</h2>
           <ul class="notdone">{p.notYet.map((x) => <li>{x}</li>)}</ul>
           {p.links.length > 0 && <p style="margin-top:1.25rem">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
