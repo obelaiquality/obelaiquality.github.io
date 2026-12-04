@@ -22,6 +22,7 @@ for (const p of projects) {
     if (/\/Users\/|\/home\/|[A-Z]:\\Users|\.blend\b/.test(raw)) errors.push(`${where}: ${f} carries a local path in its metadata`);
   }
   for (const l of p.links || []) if (!/^https:\/\//.test(l.href)) errors.push(`${where}: link is not https: ${l.href}`);
+  if (p.repo && !/^https:\/\/github\.com\/obelaiquality\//.test(p.repo)) errors.push(`${where}: repo is not an obelaiquality GitHub URL: ${p.repo}`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`check-site: ${projects.length} projects, ${projects.reduce((a, p) => a + p.numbers.length, 0)} numbers, all classes, sources and images present, no paths in image metadata`);
