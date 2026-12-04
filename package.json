@@ -1,0 +1,21 @@
+{
+  "name": "obelaiquality-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource/b612-mono": "^5.3.0",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.3"
+  }
+}

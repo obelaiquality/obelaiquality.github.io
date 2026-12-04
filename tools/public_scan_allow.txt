@@ -1,0 +1,1 @@
+# Reviewed false positives: <path-glob>:<rule-id>[:<substring>]   # reason

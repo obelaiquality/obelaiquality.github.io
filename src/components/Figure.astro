@@ -1,0 +1,44 @@
+---
+// A figure plate. With callouts, it draws numbered leader lines over the capture and a key beside it.
+import Pic from './Pic.astro';
+import { img } from '../data/images.mjs';
+interface Callout { n: number; x: number; y: number; lx: number; ly: number; label: string }
+interface Props { id: string; file: string; alt: string; fig?: string; caption?: string; callouts?: Callout[]; draw?: boolean; eager?: boolean; sizes?: string; widths?: number[]; href?: string; key?: boolean }
+const { id, file, alt, fig, caption, callouts = [], draw = false, eager = false, sizes, widths, href, key = true } = Astro.props;
+const svg = file.endsWith('.svg');
+const showKey = key && callouts.length > 0;
+// The leader layer uses the picture's own pixel size, so it scales uniformly with the picture.
+// A stretched 0-100 box bent the dashes the draw animation uses.
+const r = img(id, file);
+const W = r.svg ? 1000 : r.meta.width;
+const H = r.svg ? 1000 : r.meta.height;
+const px = (v: number) => +(v * W / 100).toFixed(1);
+const py = (v: number) => +(v * H / 100).toFixed(1);
+const halo = +(W * 0.0045).toFixed(2);
+const core = +(W * 0.0026).toFixed(2);
+---
+<figure class:list={['fig', { 'with-key': showKey, draw }]}>
+  <div class:list={['plate', { svg }]}>
+    {href ? <a href={href}><Pic id={id} file={file} alt={alt} eager={eager} sizes={sizes} widths={widths} /></a> : <Pic id={id} file={file} alt={alt} eager={eager} sizes={sizes} widths={widths} />}
+    {callouts.length > 0 && (
+      <>
+        <svg class="leaders" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={r.svg ? 'none' : 'xMidYMid meet'} aria-hidden="true">
+          {callouts.map((c, i) => (
+            <g style={`--i:${i}`}>
+              <line x1={px(c.x)} y1={py(c.y)} x2={px(c.lx)} y2={py(c.ly)} stroke-width={halo} pathLength="1" />
+              <line class="core" x1={px(c.x)} y1={py(c.y)} x2={px(c.lx)} y2={py(c.ly)} stroke-width={core} pathLength="1" />
+            </g>
+          ))}
+        </svg>
+        {callouts.map((c) => <span class="dot" style={`left:${c.x}%;top:${c.y}%`} aria-hidden="true"></span>)}
+        {callouts.map((c, i) => <span class="disc" data-n={c.n} style={`left:${c.lx}%;top:${c.ly}%;--i:${i}`} aria-hidden="true">{c.n}</span>)}
+      </>
+    )}
+  </div>
+  {showKey && (
+    <ol class="key" aria-label="Key to the numbered callouts">
+      {callouts.map((c) => <li><b>{c.n}</b><span>{c.label}</span></li>)}
+    </ol>
+  )}
+  {(fig || caption) && <figcaption>{fig && <b>Fig. {fig}</b>}{caption}</figcaption>}
+</figure>

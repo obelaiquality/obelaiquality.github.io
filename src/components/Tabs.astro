@@ -1,0 +1,14 @@
+---
+// Thumb-index tabs: one per chapter, on the right page edge (wide screens) or under the header (narrow).
+import { projects } from '../data/projects.mjs';
+interface Props { current?: string }
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<nav class="tabs" aria-label="Chapters">
+  <ol>
+    {projects.map((p, i) => (
+      <li><a href={`${base}work/${p.id}/`} aria-current={p.id === current ? 'true' : undefined} data-tab={p.id}><b>{i + 1}</b><span>{p.tab ?? p.title}</span></a></li>
+    ))}
+  </ol>
+</nav>

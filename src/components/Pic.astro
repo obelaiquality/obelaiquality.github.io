@@ -1,0 +1,11 @@
+---
+// One project image: a responsive WebP for raster files, a plain <img> for SVG diagrams.
+import { Image } from 'astro:assets';
+import { img } from '../data/images.mjs';
+interface Props { id: string; file: string; alt: string; widths?: number[]; sizes?: string; eager?: boolean }
+const { id, file, alt, widths = [480, 800, 1200, 1600], sizes = '(max-width: 50rem) 100vw, 50vw', eager = false } = Astro.props;
+const r = img(id, file);
+---
+{r.svg
+  ? <img class="svg" src={r.src} alt={alt} width="1280" height="760" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  : <Image src={r.meta} alt={alt} widths={widths.filter((w) => w <= r.meta.width)} sizes={sizes} format="webp" quality={82} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />}

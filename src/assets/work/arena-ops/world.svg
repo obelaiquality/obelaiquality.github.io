@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 712" width="904" height="712" role="img" aria-labelledby="t d">
+  <title id="t">Persistent world: gateways, Go and Rust zones, realm director and Valkey registry</title>
+  <desc id="d">Game clients connect to gateways. Gateways hold each client connection and exchange ZSpawn, ZInput, ZDespawn and ZView with zone servers. Go zones and Rust zones sit side by side, each simulating several shards in parallel. A Go zone hands an entity to a Rust zone with HandoffOffer and HandoffAck. A killed Rust zone has its shards reassigned to a live zone, shown dashed. The realm director splits, merges and moves shards and recovers a dead zone. Zones, gateways and the director use a Valkey registry that holds shard ownership, checkpoints, leases and resume records.</desc>
+  <style>
+    :root { --bg:#ffffff; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --card:#f8fafc;
+            --go:#1d4ed8; --gof:#eef3fb; --rs:#b45309; --rsf:#fdf3e3; --ho:#0f766e; --bad:#b91c1c; --badf:#fdecec; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --ink:#e2e8f0; --muted:#94a3b8; --line:#334155; --card:#111a2e;
+              --go:#93c5fd; --gof:#14233f; --rs:#fbbf24; --rsf:#33250e; --ho:#5eead4; --bad:#fca5a5; --badf:#3a1717; }
+    }
+    text { font-family: -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; font-size: 12px; fill: var(--ink); }
+    .h  { font-size: 14px; font-weight: 700; }
+    .m  { fill: var(--muted); }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+    .frame { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+    .go { fill: var(--gof); stroke: var(--go); stroke-width: 1.5; }
+    .rs { fill: var(--rsf); stroke: var(--rs); stroke-width: 1.5; }
+    .dead { fill: var(--badf); stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .tgo { fill: var(--go); font-weight: 700; font-size: 12px; }
+    .trs { fill: var(--rs); font-weight: 700; font-size: 12px; }
+    .tbad { fill: var(--bad); }
+    .tho { fill: var(--ho); }
+    .ln  { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .lho { fill: none; stroke: var(--ho); stroke-width: 2; }
+    .lbad { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; }
+  </style>
+  <defs>
+    <marker id="mi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+    <marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ho)"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker>
+  </defs>
+
+  <rect width="904" height="712" rx="16" fill="var(--bg)"/>
+
+  <!-- clients -->
+  <rect class="box" x="228" y="16" width="240" height="48" rx="8"/>
+  <text class="h" x="348" y="36" text-anchor="middle">Game clients</text>
+  <text class="m" x="348" y="54" text-anchor="middle">UDP, or realm bots in tests</text>
+
+  <!-- client <-> gateway -->
+  <line class="ln" x1="320" y1="64" x2="320" y2="112" marker-end="url(#mi)"/>
+  <line class="ln" x1="376" y1="112" x2="376" y2="64" marker-end="url(#mi)"/>
+  <text x="312" y="92" text-anchor="end">Hello · Input · Leave</text>
+  <text x="384" y="92">Queued · Entered · WorldView</text>
+
+  <!-- gateways -->
+  <rect class="box" x="16" y="112" width="664" height="64" rx="8"/>
+  <text class="h" x="32" y="136">Gateways</text>
+  <text class="m" x="32" y="156">Hold each client connection while authority moves between zones. Queue logins. Keep a resume record.</text>
+
+  <!-- gateway <-> zones -->
+  <line class="ln" x1="152" y1="176" x2="152" y2="272" marker-end="url(#mi)"/>
+  <line class="ln" x1="184" y1="272" x2="184" y2="176" marker-end="url(#mi)"/>
+  <text x="196" y="204">↓ ZSpawn · ZInput · ZDespawn</text>
+  <text x="196" y="224">↑ ZView</text>
+  <line class="ln" x1="568" y1="176" x2="568" y2="272" marker-end="url(#mi)"/>
+  <line class="ln" x1="600" y1="272" x2="600" y2="176" marker-end="url(#mi)"/>
+
+  <!-- gateway -> valkey (resume) -->
+  <path class="ln" d="M680 144 H796 V232" marker-end="url(#mi)"/>
+  <text x="696" y="136">resume record</text>
+
+  <!-- Go frame -->
+  <rect class="frame" x="16" y="232" width="224" height="304" rx="8"/>
+  <text class="h" x="32" y="256" fill="var(--go)">Go zones</text>
+  <rect class="go" x="32" y="272" width="192" height="104" rx="8"/>
+  <text class="tgo" x="48" y="296">Go zone 1</text>
+  <text class="m" x="48" y="320">simulates its shards</text>
+  <text class="m mono" x="48" y="340">r00/0 r01/0 r10/0 …</text>
+  <text class="m" x="48" y="360">20 Hz tick, checkpoint 2 s</text>
+  <rect class="go" x="32" y="408" width="192" height="104" rx="8"/>
+  <text class="tgo" x="48" y="432">Go zone 2</text>
+  <text class="m" x="48" y="456">simulates its shards</text>
+  <text class="m" x="48" y="476">takes over the dead zone’s</text>
+  <text class="m" x="48" y="496">shards from checkpoints</text>
+
+  <!-- Rust frame -->
+  <rect class="frame" x="456" y="232" width="224" height="304" rx="8"/>
+  <text class="h" x="472" y="256" fill="var(--rs)">Rust zones</text>
+  <rect class="rs" x="472" y="272" width="192" height="104" rx="8"/>
+  <text class="trs" x="488" y="296">Rust zone 1</text>
+  <text class="m" x="488" y="320">simulates its shards</text>
+  <text class="m mono" x="488" y="340">r20/0 r21/0 r30/0 …</text>
+  <text class="m" x="488" y="360">same wire and store contract</text>
+  <rect class="dead" x="472" y="408" width="192" height="104" rx="8"/>
+  <text class="h tbad" x="488" y="432">Rust zone 2: killed</text>
+  <text class="m" x="488" y="456">heartbeat lease expires</text>
+  <text class="m" x="488" y="476">(3 s TTL), shards are</text>
+  <text class="m" x="488" y="496">unassigned</text>
+
+  <!-- handoff Go 1 <-> Rust 1 -->
+  <line class="lho" x1="232" y1="312" x2="464" y2="312" marker-end="url(#mh)"/>
+  <text class="tho" x="348" y="304" text-anchor="middle">HandoffOffer</text>
+  <line class="lho" x1="464" y1="344" x2="232" y2="344" marker-end="url(#mh)"/>
+  <text class="tho" x="348" y="336" text-anchor="middle">HandoffAck</text>
+  <text class="m" x="348" y="364" text-anchor="middle">entity crosses a border, Go to Rust</text>
+
+  <!-- recovery: Rust 2 -> Go 2 -->
+  <line class="lbad" x1="464" y1="460" x2="232" y2="460" marker-end="url(#mb)"/>
+  <text class="tbad" x="348" y="452" text-anchor="middle">recover: shards reassigned</text>
+  <text class="m" x="348" y="484" text-anchor="middle">decided by the director</text>
+
+  <!-- valkey -->
+  <rect class="box" x="704" y="232" width="184" height="304" rx="8"/>
+  <text class="h" x="720" y="256">Valkey registry</text>
+  <text class="m" x="720" y="276">shard ownership</text>
+  <text class="mono m" x="720" y="296">realm:map</text>
+  <text x="720" y="312">cell map and epochs</text>
+  <text class="mono m" x="720" y="336">realm:owner</text>
+  <text x="720" y="352">entity: shard#gen</text>
+  <text class="mono m" x="720" y="376">realm:zone</text>
+  <text x="720" y="392">heartbeat leases</text>
+  <text class="mono m" x="720" y="416">realm:ckpt</text>
+  <text x="720" y="432">checkpoints, epoch-fenced</text>
+  <text class="mono m" x="720" y="456">realm:leader</text>
+  <text x="720" y="472">director lock, fenced</text>
+  <text class="mono m" x="720" y="496">realm:session</text>
+  <text x="720" y="512">gateway resume records</text>
+
+  <!-- registry bus -->
+  <path class="ln" d="M128 536 V568 H796 V536" marker-start="url(#mi)" marker-end="url(#mi)"/>
+  <path class="ln" d="M568 536 V568" marker-start="url(#mi)"/>
+  <text x="348" y="592" text-anchor="middle">Claim · Transfer (compare-and-set) · Owner · checkpoint · heartbeat</text>
+
+  <!-- director -->
+  <rect class="box" x="16" y="616" width="664" height="72" rx="8"/>
+  <text class="h" x="32" y="640">Realm director</text>
+  <text x="32" y="660">Splits, merges and moves shards. Opens layers. Recovers a dead zone.</text>
+  <text class="m" x="32" y="678">One leader at a time (lock with a fencing token), two replicas. Only writer of the cell map.</text>
+  <line class="ln" x1="632" y1="616" x2="632" y2="568" marker-end="url(#mi)"/>
+  <text class="m" x="624" y="604" text-anchor="end">map writes</text>
+
+  <!-- legend -->
+  <line class="lho" x1="704" y1="640" x2="744" y2="640" marker-end="url(#mh)"/>
+  <text x="756" y="644">handoff</text>
+  <line class="lbad" x1="704" y1="664" x2="744" y2="664" marker-end="url(#mb)"/>
+  <text x="756" y="668">recovery</text>
+</svg>

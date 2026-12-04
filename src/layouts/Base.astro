@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import Tabs from '../components/Tabs.astro';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#e9ebe5" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="mast">
+      <div class="frame">
+        <a class="maker" href={base}>obelaiquality</a>
+        <nav aria-label="Site">
+          <a href={`${base}#contents`}>Contents</a>
+          <a href="https://github.com/obelaiquality">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <Tabs current={current} />
+    <main id="main"><slot /></main>
+    <footer class="colophon">
+      <div class="frame">
+        <div>
+          <p>Most of the source repos are private. I can walk through any repo, engine run or record behind a number on this site in a live session.</p>
+          <p><a href="https://github.com/obelaiquality">github.com/obelaiquality</a></p>
+        </div>
+        <div>
+          <p>Set in Archivo by Omnibus-Type and B612 Mono by Airbus, both under the SIL Open Font Licence. Built with Astro. Every capture is from the projects themselves.</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      // On narrow screens the tab strip scrolls sideways: bring the open chapter's tab into view.
+      const strip = document.querySelector<HTMLElement>('.tabs');
+      const open = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (strip && open && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollLeft += open.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - open.offsetWidth) / 2;
+      }
+    </script>
+  </body>
+</html>

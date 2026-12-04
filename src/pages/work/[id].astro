@@ -1,0 +1,97 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import Mark from '../../components/Mark.astro';
+import Plate from '../../components/Plate.astro';
+import { projects, classes } from '../../data/projects.mjs';
+import { img } from '../../data/images.mjs';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { id: p.id }, props: { i } }));
+}
+const { i } = Astro.props;
+const p = projects[i];
+const n = i + 1;
+const prev = i > 0 ? projects[i - 1] : null;
+const next = i < projects.length - 1 ? projects[i + 1] : null;
+const base = import.meta.env.BASE_URL;
+const figs = await Promise.all(p.gallery.filter((g) => g.file !== p.hero).map(async (g, k) => {
+  const r = img(p.id, g.file);
+  const href = r.svg ? r.src : (await getImage({ src: r.meta, format: 'webp', width: Math.min(r.meta.width, 2400), quality: 88 })).src;
+  return { ...g, href, fig: `${n}.${k + 2}` };
+}));
+const heroCaption = p.gallery.find((g) => g.file === p.hero)?.caption ?? '';
+const used = [...new Set(p.numbers.map((x) => x.cls))];
+---
+<Base title={`${n} ${p.title} | obelaiquality`} description={p.tagline} current={p.id}>
+  <div class="frame">
+    <header class="chapter-head">
+      <div>
+        <span class="chap">Chapter {n}</span>
+        <h1>{p.title}</h1>
+        <p class="lead">{p.tagline}</p>
+      </div>
+      <div class="status"><b>Status</b><p>{p.status}</p></div>
+    </header>
+
+    <Figure id={p.id} file={p.hero} alt={p.heroAlt} callouts={p.callouts} eager fig={`${n}.1`} caption={heroCaption}
+      sizes="(max-width: 54rem) 100vw, 66vw" widths={[640, 1024, 1600]} />
+
+    <section class="sec">
+      <div class="cols">
+        <div class="prose">
+          <h2><span>{n}.1</span> What it is</h2>
+          {p.summary.map((s) => <p>{s}</p>)}
+        </div>
+        <div>
+          <Plate id={p.id} n={n} />
+          <h2><span>{n}.2</span> Not done</h2>
+          <ul class="notdone">{p.notYet.map((x) => <li>{x}</li>)}</ul>
+          {p.links.length > 0 && <p style="margin-top:1.25rem">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span>{n}.3</span> Specifications</h2>
+      <table class="spec">
+        <thead><tr><th scope="col">Item</th><th scope="col">Result</th><th scope="col">Evidence</th><th scope="col">Date</th><th scope="col">Record in the project repo</th></tr></thead>
+        <tbody>
+          <tr><td>Kind</td><td class="v">{p.kind}</td><td></td><td class="d"></td><td></td></tr>
+          <tr><td>Engine or stack</td><td class="v">{p.engine}</td><td></td><td class="d"></td><td></td></tr>
+          {p.numbers.map((x) => (
+            <tr>
+              <td>{x.label}</td>
+              <td class="v">{x.value}{x.note && <small>{x.note}</small>}</td>
+              <td><Mark c={x.cls} /></td>
+              <td class="d">{x.date || 'not dated'}</td>
+              <td><code>{x.source}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style="margin-top:1rem;font-size:.95rem;color:var(--ink-2)">Marks used here: {used.map((c, k) => <>{k > 0 && ', '}<Mark c={c} /></>)}. The <a href={`${base}#marks`}>key to evidence marks</a> says what each one means.</p>
+    </section>
+
+    <section class="sec">
+      <h2><span>{n}.4</span> Built with</h2>
+      <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+      <p style="margin-top:1.25rem;color:var(--ink-2)">The source repo is private. Source and run records are available on request.</p>
+    </section>
+
+    {figs.length > 0 && (
+      <section class="sec">
+        <h2><span>{n}.5</span> Figures</h2>
+        <div class="figs">
+          {figs.map((g) => <Figure id={p.id} file={g.file} alt={g.caption} fig={g.fig} caption={g.caption} href={g.href} sizes="(max-width: 44rem) 100vw, 38rem" widths={[480, 800, 1200]} />)}
+        </div>
+      </section>
+    )}
+
+    <nav class="turn" aria-label="Turn the page">
+      {prev ? <a href={`${base}work/${prev.id}/`}><span>Chapter {i}</span>{prev.title}</a> : <a href={base}><span>Start</span>Contents</a>}
+      {next ? <a class="next" href={`${base}work/${next.id}/`}><span>Chapter {n + 1}</span>{next.title}</a> : <a class="next" href={`${base}#contents`}><span>End</span>Back to the contents</a>}
+    </nav>
+  </div>
+</Base>

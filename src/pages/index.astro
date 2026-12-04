@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import Mark from '../components/Mark.astro';
+import { projects, classes } from '../data/projects.mjs';
+const base = import.meta.env.BASE_URL;
+const cover = projects.find((p) => p.id === 'scrap-bastion');
+---
+<Base title="obelaiquality: games and the tools that build them" description="A workshop manual for six projects: three Unreal Engine games, the studio tooling under them, multiplayer hosting and a concept tool. Every number has its record.">
+  <section class="cover">
+    <div class="frame">
+      <h1>Games and the tools that build them, with the test records left in</h1>
+      <p class="lead">Six projects: three Unreal Engine games, the studio tooling under them, a multiplayer hosting platform and a concept-art tool. Each chapter shows real captures and the numbers behind them: what ran, when, and the file that records it. Missed targets and open items stay in.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="frame">
+      <Figure id={cover.id} file={cover.hero} alt={cover.heroAlt} callouts={cover.callouts} draw eager
+        fig="0.1" caption="Scrap Bastion, packaged Mac build of the bowl arena: the first frame of a 60 s run with no input. Unreal Engine 5.9, 3 December 2026."
+        sizes="(max-width: 54rem) 100vw, 66vw" widths={[640, 960, 1280]} />
+    </div>
+  </section>
+
+  <section class="part" id="contents">
+    <div class="frame">
+      <h2 class="head">Contents</h2>
+      <ol class="contents">
+        {projects.map((p, i) => (
+          <li><a href={`${base}work/${p.id}/`}>
+            <span class="n">{i + 1}</span>
+            <span class="t">{p.title}<small>{p.kind}, {p.engine}</small></span>
+            <span class="lead-dots" aria-hidden="true"></span>
+            <span class="s">{p.short}</span>
+          </a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="part" id="marks">
+    <div class="frame">
+      <h2 class="head">Key to evidence marks</h2>
+      <table class="marks-table">
+        <tbody>
+          {classes.map((c) => <tr><td><Mark c={c.id} /></td><td>{c.text}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="frame">
+      {projects.map((p, i) => (
+        <article class="spread" data-chapter={p.id}>
+          <Figure id={p.id} file={p.hero} alt={p.heroAlt} href={`${base}work/${p.id}/`} key={false}
+            sizes="(max-width: 54rem) 100vw, 58vw" widths={[480, 800, 1200]} />
+          <div>
+            <span class="chap-n">{i + 1}</span>
+            <h2><a href={`${base}work/${p.id}/`}>{p.title}</a></h2>
+            <p>{p.tagline}</p>
+            <table class="spec-mini">
+              <tbody>
+                {p.numbers.slice(0, 2).map((n) => (
+                  <tr><th scope="row">{n.label}</th><td class="v">{n.value}<Mark c={n.cls} /></td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="note"><b>Not done:</b> {p.notYet[0]}</p>
+            <p class="open"><a href={`${base}work/${p.id}/`}>Open chapter {i + 1}</a></p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    // The tab for the chapter in view on the start page is pulled out. No effect without JavaScript.
+    const tabs = new Map([...document.querySelectorAll('.tabs a[data-tab]')].map((a) => [a.dataset.tab, a]));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const a = tabs.get(e.target.dataset.chapter);
+        if (a) a.setAttribute('aria-current', e.isIntersecting ? 'true' : 'false');
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.spread[data-chapter]').forEach((s) => io.observe(s));
+  </script>
+</Base>
